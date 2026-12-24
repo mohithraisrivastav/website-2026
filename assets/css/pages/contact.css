@@ -304,6 +304,7 @@
             transition: color 0.3s;
         }
         .info-block a:hover { color: var(--text-primary); }
+        .info-block p a { display: inline; font-size: inherit; padding-left: 0 !important; padding-right: 0 !important; text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 6px; }
 
         .availability-dot {
             display: inline-block;

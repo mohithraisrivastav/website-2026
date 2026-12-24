@@ -51,6 +51,8 @@
         .step-num { font-weight: 900; color: var(--color-accent); display: block; margin-bottom: 20px; }
         .process-step h2 { font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; }
         .process-step p { font-weight: 300; color: var(--text-primary); }
+        .process-more { margin-top: 48px; }
+        .process-more a { padding-left: 0 !important; padding-right: 0 !important; color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 6px; }
 
         .listing-row { display: grid; grid-template-columns: 1fr 2fr; padding: 40px 0; border-bottom: 1px solid rgba(207, 162, 70, 0.1); }
         .list-label { font-weight: 600; letter-spacing: 5px; color: var(--color-accent); text-transform: uppercase; }
