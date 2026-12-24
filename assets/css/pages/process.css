@@ -1,0 +1,18 @@
+/* Process page. The walk itself is styled in assets/working-together-walk/working-together-walk.css;
+   this file only fits it to the site. global.css sets p and h2 sizes with !important, so these do too. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { color: var(--text-primary); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* First thing on the page, directly under the navbar and its own rule */
+.process-page .ww { border-top: 0; }
+.process-page .ww-head { padding-top: 9vh; }
+
+.process-page .ww-intro { font-size: clamp(1.25rem, 1.7vw, 1.75rem) !important; font-weight: 300 !important; line-height: 1.5 !important; }
+.process-page .ww h2 { font-size: clamp(1.5rem, 2.6vw, 2.4rem) !important; letter-spacing: 0 !important; }
+
+@media (max-width: 900px) {
+    .process-page .ww-head { padding-top: 6vh; }
+    .process-page .ww.is-live .ww-step h2 { font-size: 1.25rem !important; }
+    /* a taller strip would take the height from the walk */
+    .process-page .ww.is-live .ww-step p { font-size: .95rem !important; line-height: 1.5 !important; }
+}
