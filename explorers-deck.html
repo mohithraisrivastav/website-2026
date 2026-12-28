@@ -746,7 +746,7 @@ function toggleMenu() {
     var strips = document.getElementById('lensStrips');
     if (strips) {
         LENSES.forEach(function (l) {
-            var count = CARDS.filter(function (c) { return c.category === l.key; }).length;
+            var count = l.key === 'Wild' ? 3 : 10; /* the printed deck: six lenses of ten, plus three Wild */
             var s = document.createElement('button');
             s.className = 'ed-lens ' + inkFor(l.colour);
             s.style.setProperty('--lens-c', l.colour);

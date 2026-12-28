@@ -468,7 +468,6 @@
     .ws-leaves-grid { grid-template-columns: 1fr; gap: 32px; }
     .ws-audience { grid-template-columns: 1fr; }
     .ws-audience-item { padding-right: 0; }
-    .ws-testimonials { grid-template-columns: 1fr; }
     .ws-inst-grid { grid-template-columns: 1fr; gap: 40px; }
 }
 
@@ -496,6 +495,7 @@
     text-transform: uppercase;
     color: rgba(26, 22, 18, 0.38);
 }
+@media (max-width: 768px) { .ws-testimonials { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>

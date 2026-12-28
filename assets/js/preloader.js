@@ -1,137 +1,60 @@
 /**
  * preloader.js
- * First-visit preloader: logo + 00→100 counter + clip-path exit.
- * Fires once per session; skips on page-to-page transitions.
+ * First visit of a session: the monogram draws itself (0.9s), then the page is revealed.
+ * The real logo file is uncovered along its own lines, so the finished mark is the logo itself.
+ * Skipped on page-to-page moves and for reduced motion.
  */
 (function () {
-    // Skip if already shown this session or if arriving via page transition
     if (sessionStorage.getItem('site-loaded') || sessionStorage.getItem('pt-navigating')) return;
-
-    // Honour reduced motion — skip animation entirely but still mark loaded
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         sessionStorage.setItem('site-loaded', '1');
         return;
     }
 
-    // Resolve logo path — Work/ subpages need one level up
-    const inSubfolder = /\/Work\//i.test(window.location.href);
-    const logoSrc = (inSubfolder ? '../' : '') + 'images/LOGO black a.png';
+    var src = (/\/work\//i.test(location.pathname) ? '../' : '') + 'images/LOGO black a.png';
 
-    /* ─── Styles ──────────────────────────────────────────────── */
-    const css = document.createElement('style');
-    css.textContent = `
-        #preloader {
-            position: fixed;
-            inset: 0;
-            background: #FCFAF6;
-            z-index: 1000000;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 28px;
-            will-change: clip-path;
-            pointer-events: all;
-            clip-path: inset(0% 0% 0% 0%);
-        }
-        #preloader.pl-exit {
-            clip-path: inset(0% 0% 100% 0%);
-            transition: clip-path 0.9s cubic-bezier(0.76, 0, 0.24, 1);
-        }
-        .pl-logo {
-            height: clamp(48px, 8vw, 80px);
-            opacity: 0;
-            transform: translateY(16px);
-            transition: opacity 0.7s ease, transform 0.7s ease;
-        }
-        .pl-logo.pl-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        .pl-counter {
-            font-family: var(--font-primary, sans-serif);
-            font-size: clamp(10px, 1.1vw, 11px);
-            font-weight: 700;
-            letter-spacing: 6px;
-            color: #4A3A33;
-            text-transform: uppercase;
-            user-select: none;
-            min-width: 3ch;
-            text-align: center;
-        }
-        .pl-bar {
-            width: clamp(80px, 10vw, 120px);
-            height: 1px;
-            background: rgba(21,0,0,0.12);
-            overflow: hidden;
-        }
-        .pl-bar-fill {
-            height: 100%;
-            width: 0%;
-            background: #B85C38;
-            transition: width 0.05s linear;
-        }
-    `;
+    /* The five strokes of the mark, in drawing order: path, start (s), length (s) */
+    var strokes = [
+        ['M10.5 392V11.5H381V212',              0,    0.42],
+        ['M161 22V392',                         0.22, 0.24],
+        ['M251 118H392',                        0.42, 0.14],
+        ['M262 157V254.5H381V380H262V290',      0.50, 0.40]
+    ];
+
+    var css = document.createElement('style');
+    css.textContent =
+        '#preloader{position:fixed;inset:0;background:#FCFAF6;z-index:1000000;display:flex;align-items:center;justify-content:center;clip-path:inset(0 0 0 0)}' +
+        '#preloader svg{height:clamp(72px,9vw,112px);width:auto;overflow:visible}' +
+        '#preloader path{fill:none;stroke:#fff;stroke-width:26;stroke-dasharray:1;stroke-dashoffset:1}' +
+        '#preloader.pl-draw path{animation:pl-draw var(--d) cubic-bezier(.45,.05,.25,1) var(--s) forwards}' +
+        '#preloader.pl-exit{clip-path:inset(0 0 100% 0);transition:clip-path .6s cubic-bezier(.76,0,.24,1)}' +
+        '@keyframes pl-draw{to{stroke-dashoffset:0}}';
     document.head.appendChild(css);
 
-    /* ─── DOM ─────────────────────────────────────────────────── */
-    const el = document.createElement('div');
+    var el = document.createElement('div');
     el.id = 'preloader';
-    el.innerHTML = `
-        <img class="pl-logo" src="${logoSrc}" alt="Mohith Rai Srivastav">
-        <div class="pl-bar"><div class="pl-bar-fill" id="plBarFill"></div></div>
-        <div class="pl-counter" id="plCount">00</div>
-    `;
+    el.innerHTML = '<svg viewBox="0 0 426 424" role="img" aria-label="Mohith Rai Srivastav"><defs><mask id="plMask" maskUnits="userSpaceOnUse" x="0" y="0" width="426" height="424"><g transform="translate(20 14)">' +
+        strokes.map(function (s) { return '<path pathLength="1" d="' + s[0] + '" style="--s:' + s[1] + 's;--d:' + s[2] + 's"/>'; }).join('') +
+        '</g></mask></defs><image href="' + src + '" width="426" height="424" mask="url(#plMask)"/></svg>';
     document.body.appendChild(el);
     document.body.style.overflow = 'hidden';
 
-    /* ─── Logo entrance ───────────────────────────────────────── */
-    requestAnimationFrame(() => {
-        el.querySelector('.pl-logo').classList.add('pl-visible');
-    });
-
-    /* ─── Counter rAF loop ────────────────────────────────────── */
-    const countEl = document.getElementById('plCount');
-    const barFill = document.getElementById('plBarFill');
-    const DURATION = 1600; // ms
-    let startTime = null;
-
-    function tick(ts) {
-        if (!startTime) startTime = ts;
-        const raw = Math.min((ts - startTime) / DURATION, 1);
-        const eased = 1 - Math.pow(1 - raw, 3);
-        const value = Math.floor(eased * 100);
-        countEl.textContent = value.toString().padStart(2, '0');
-        barFill.style.width = value + '%';
-
-        if (raw < 1) {
-            requestAnimationFrame(tick);
-        } else {
-            countEl.textContent = '100';
-            barFill.style.width = '100%';
-            setTimeout(exit, 180);
-        }
+    var DRAW = 900, HOLD = 150, started = false;
+    function start() {
+        if (started) return;
+        started = true;
+        el.classList.add('pl-draw');
+        setTimeout(exit, DRAW + HOLD);
     }
+    var img = new Image();
+    img.onload = img.onerror = start;
+    img.src = src;
+    setTimeout(start, 500);
 
-    setTimeout(() => requestAnimationFrame(tick), 400);
-
-    /* ─── Exit ────────────────────────────────────────────────── */
-    function finish() {
-        el.remove();
-        css.remove();
+    function exit() {
         document.body.style.overflow = '';
         sessionStorage.setItem('site-loaded', '1');
-    }
-    function exit() {
         el.classList.add('pl-exit');
-        // Fallback: always restore scroll after max animation time
-        var fallback = setTimeout(finish, 1100);
-        el.addEventListener('transitionend', function done(ev) {
-            if (ev.propertyName !== 'clip-path') return;
-            clearTimeout(fallback);
-            el.removeEventListener('transitionend', done);
-            finish();
-        }, { once: false });
+        setTimeout(function () { el.remove(); css.remove(); }, 650);
     }
 })();

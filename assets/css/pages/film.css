@@ -180,7 +180,7 @@
         .closing-cta:hover .arrow { transform: translateX(10px); }
 
         /* ========= Player Modal (matches shop modal behaviour) ========= */
-        .player { position: fixed; top: var(--nav-height, 120px); left: 0; width: 100%; height: calc(100vh - var(--nav-height, 120px)); background: #F7F3EC; z-index: 13999; display: none; flex-direction: column; opacity: 0; transition: opacity 0.35s ease; color: var(--text-primary); overflow: hidden; border-radius: 12px; }
+        .player { position: fixed; top: var(--nav-now, 120px); left: 0; width: 100%; height: calc(100vh - var(--nav-now, 120px)); background: #F7F3EC; z-index: 13999; display: none; flex-direction: column; opacity: 0; transition: opacity 0.35s ease; color: var(--text-primary); overflow: hidden; border-radius: 12px; }
         .player.active { display: flex; opacity: 1; }
 
         /* Close bar — always visible at top, no slide (matches modal-back-bar) */
@@ -303,4 +303,15 @@
             .film-desc {
                 font-size: 0.9rem !important;
             }
+        }
+
+        /* The still becomes a silent clip at mid-screen */
+        .film-clip { position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 16 / 9; transform: translateY(-50%); border: 0; pointer-events: none; opacity: 0; transition: opacity 0.7s ease; z-index: 0; filter: brightness(0.85) contrast(1.05); }
+        .film-clip.is-playing { opacity: 1; }
+        /* Phones: the film number is printed right below the still, so the still keeps one label at the bottom */
+        @media (max-width: 700px) {
+            .film-still { aspect-ratio: 16 / 9; }
+            .film-still .br { display: none; }
+            .film-still .tl, .film-still .tr { top: 14px; }
+            .film-still .bl { bottom: 14px; letter-spacing: 3px; }
         }

@@ -232,3 +232,20 @@ window.toggleMobileDropdown = function (btn) {
     document.addEventListener('contextmenu', preventPhotoSave);
     document.addEventListener('dragstart', preventPhotoSave);
 })();
+
+/* Header: full height at the top of a page, smaller while reading.
+ * The header is fixed, so nothing on the page moves when it changes. */
+(function compactHeader() {
+    var nav = document.querySelector('.navbar');
+    if (!nav || document.querySelector('.ww')) return; /* the Process walk is laid out for the full header */
+    var small = false;
+    function update() {
+        var next = window.scrollY > (small ? 40 : 120);
+        if (next === small) return;
+        small = next;
+        nav.classList.toggle('is-small', small);
+        document.documentElement.classList.toggle('nav-small', small);
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+})();

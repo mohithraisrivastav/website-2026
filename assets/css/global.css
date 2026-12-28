@@ -323,7 +323,7 @@ img.sf-logo {
 .global-back-bar,
 .essay-back {
     position: sticky !important;
-    top: var(--nav-height, 120px) !important;
+    top: var(--nav-now, 120px) !important;
     z-index: 12000 !important;
     display: flex !important;
     justify-content: space-between !important;
@@ -394,7 +394,7 @@ img.sf-logo {
 @media (max-width: 700px) {
     .global-back-bar,
     .essay-back {
-        top: var(--nav-height, 120px) !important;
+        top: var(--nav-now, 120px) !important;
         align-items: flex-start !important;
         flex-direction: column !important;
         gap: 8px !important;
@@ -2429,3 +2429,28 @@ a[download] img {
   -webkit-user-select: auto;
   user-select: auto;
 }
+
+/* ── Header: full at the top, smaller while reading ─────────────────────── */
+:root { --nav-now: var(--nav-height); }
+html.nav-small { --nav-now: 65px; }
+.navbar { transition: padding 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.navbar .logo { transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1), scale 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, transform 0.3s ease; }
+.navbar.is-small { padding-top: 8px !important; padding-bottom: 8px !important; }
+.navbar.is-small .logo { height: 48px !important; scale: 0.8; }
+.navbar.is-small .nav-brand .name { line-height: 1.2 !important; }
+.navbar.is-small .nav-brand .sub { margin-top: 2px !important; }
+.global-back-bar, .essay-back { transition: top 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+html.nav-small .sline-stage { top: 36px !important; }
+@media (max-width: 600px) {
+    html.nav-small { --nav-now: 57px; }
+    .navbar.is-small .logo { height: 40px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .navbar, .navbar .logo, .global-back-bar, .essay-back { transition: none !important; }
+}
+
+/* ── Back to top: its arrow keeps its size, and the footer links stop short of it ── */
+.back-to-top { padding: 0 !important; }
+.back-to-top svg { width: 13px; height: 13px; flex: none; }
+.sf-base { padding-right: 116px; }
+@media (max-width: 640px) { .sf-base { padding-right: 88px !important; } }

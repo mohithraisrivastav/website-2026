@@ -285,7 +285,8 @@
   runtime: '2 min 42 sec',
   platform: 'vimeo',
   videoId: '1180402778',
-  thumbnail: '',
+  thumbnail: 'https://i.vimeocdn.com/video/2142506718-c090a56fc33a34b7f9b0129e6f718a224c3fdd3c1d8f340b9b0d6125d5e3fb31-d_1920x1080?region=us',
+  clipAt: 20,
   desc: 'A private residence in Siridao, filmed across two seasons. Monsoon first. Then sun. Then the days both arrived at once.',
   synopsis: 'Casa Kosha sits in Siridao, Goa. Mohith filmed it twice: first in the monsoon, when rain ran across the surfaces and the interior held a soft green light; then in the dry season, when the house filled with sun and moving air. Some days the weather kept shifting mid-shoot. Cushions went in and out. Floors were dried and reset, five times in a single afternoon. He followed the rhythm of the house instead of the schedule. This film holds that time: rain, sun, waiting, light.',
   credits: 'Director &mdash; Mohith Rai Srivastav\nCamera &mdash; Self\nSound &mdash; Ambient / field recordings\nColour &mdash; In-house\nArchitecture &mdash; Amit and Associates\nLandscaping &mdash; Daniel D\'souza\nClient &mdash; Randeria Family',
@@ -301,7 +302,8 @@
   runtime: '1 min 24 sec',
   platform: 'youtube',
   videoId: 's_C9mT7Nl5o',
-  thumbnail: '',
+  thumbnail: 'https://img.youtube.com/vi/s_C9mT7Nl5o/maxresdefault.jpg',
+  clipAt: 20,
   desc: 'An aerial essay on Goa\'s ancient salt pans. Centuries-old bunds and tidal gates, still working.',
   synopsis: 'Khazaans are Goa\'s ancient salt pans, a network of earthen bunds and tidal gates built near Panjim. The system moves with the tides, manages flooding, and has done so without interruption for centuries. Shot from the air during a heritage walk organised by Royal Enfield Garage Cafe, with insights from Tallulah D\'Silva. One afternoon above something old-world engineers figured out long before the word sustainable existed.',
   credits: 'Director &mdash; Mohith Rai Srivastav\nCamera &mdash; DJI AIR 3S\nSound &mdash; Ambient / field recordings\nColour &mdash; In-house\nHeritage Walk &mdash; Royal Enfield Garage Cafe\nInsights &mdash; Tallulah D\'Silva',
@@ -318,7 +320,8 @@
   runtime: '2 min 49 sec',
   platform: 'vimeo',
   videoId: '900115166',
-  thumbnail: '',
+  thumbnail: 'https://i.vimeocdn.com/video/1778144701-1620f84a104ee2ce0a706f5f291c416a2fa3bc502182b02157dd2267671f2796-d_1920x1080?region=us',
+  clipAt: 20,
   desc: 'A residence in Goa.',
   synopsis: 'A residence in Goa.',
   credits: 'Director &mdash; Bharath Ramamrutham\nCamera &mdash; Mohith Rai Srivastav\nSound &mdash; Epidemic Music\nColour &mdash; In-house\nArchitecture &mdash; Amit and Associates',
@@ -388,8 +391,8 @@ async function renderFilms() {
     reel.innerHTML = items.map(f => 
 `
         <article class="film" data-category="${f.category}" data-id="${f.num}">
-            <div class="film-still" onclick="openPlayer('${f.num}')">
-                <img src="${f.thumbnail}" alt="${f.title}" loading="lazy">
+            <div class="film-still" onclick="openPlayer('${f.num}')" data-platform="${f.platform}" data-clip="${f.videoId}" data-clip-at="${f.clipAt}">
+                <img src="${f.thumbnail}" alt="${f.title}">
                 <div class="tl"><span class="rec"></span>REC &mdash; ${f.year}</div>
                 <div class="tr">${f.duration}</div>
                 <div class="bl">${f.categoryLabel}</div>
@@ -409,6 +412,9 @@ async function renderFilms() {
     `).join('');
 
     updateFilmCount();
+    const clips = document.createElement('script');
+    clips.src = 'assets/js/film-clips.js';
+    document.body.appendChild(clips);
 }
 
 function updateFilmCount() {
@@ -426,7 +432,8 @@ function updateFilmCount() {
         }
     });
 
-    filmCount.innerText = `${shown} / ${films.length}`;
+    const filmCount = document.getElementById('filmCount');
+    if (filmCount) filmCount.innerText = `${shown} / ${films.length}`;
 }
 
 renderFilms();
@@ -435,7 +442,6 @@ renderFilms();
    Filters
 ====================================================== */
 const filterBtns = document.querySelectorAll('.filters button');
-const filmCount = document.getElementById('filmCount');
 
 filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {

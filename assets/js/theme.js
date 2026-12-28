@@ -5,7 +5,7 @@
 (function () {
     function _syncNavHeight() {
         var nav = document.querySelector('.navbar');
-        if (!nav) return;
+        if (!nav || nav.classList.contains('is-small')) return;
         var h = nav.getBoundingClientRect().height;
         if (h > 0) {
             document.documentElement.style.setProperty('--nav-height', Math.ceil(h) + 'px');
@@ -30,4 +30,19 @@
     } else {
         _bindNavHeightSync();
     }
+})();
+
+/* First visit: hold a plain cream page until the monogram opening is ready, so the page does not flash first.
+ * Released as soon as the page is parsed, and never held longer than 1.2 seconds. */
+(function () {
+    try {
+        if (sessionStorage.getItem('site-loaded') || sessionStorage.getItem('pt-navigating')) return;
+        if (document.readyState !== 'loading' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var hold = document.createElement('style');
+        hold.textContent = 'html::before{content:"";position:fixed;inset:0;background:#FCFAF6;z-index:999999}';
+        document.head.appendChild(hold);
+        var release = function () { hold.remove(); };
+        document.addEventListener('DOMContentLoaded', release);
+        setTimeout(release, 1200);
+    } catch (e) {}
 })();
