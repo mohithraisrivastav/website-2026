@@ -22,15 +22,6 @@
     gsap.from('#metaRow', { autoAlpha: 0, y: 12, duration: 0.6, ease: 'power3.out', delay: 0.7 });
   }
 
-  /* Coming back with the Back button: the browser restores the page as it was left, with the curtain closed. Open it again. */
-  window.addEventListener('pageshow', function (e) {
-    var curtain = $('page-curtain');
-    if (!e.persisted || !curtain) return;
-    if (window.gsap) { gsap.killTweensOf(curtain); gsap.set(curtain, { y: '100%' }); } else curtain.style.transform = 'translateY(100%)';
-    curtain.style.pointerEvents = 'none';
-    document.body.style.overflow = '';
-  });
-
   /* Photographs clear as they come into view; the counter follows what is on screen */
   var num = $('fcNum'), counter = $('frame-counter');
   $('fcTotal').textContent = pad(frames.length);

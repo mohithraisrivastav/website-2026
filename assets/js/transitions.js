@@ -95,6 +95,21 @@
     document.body.style.overflow = '';
   }
 
+  // ── Back / Forward ────────────────────────────────────────────────────────
+  // The browser can bring a page back exactly as it was left: curtain closed,
+  // scrolling paused, phone menu open. Put all three right.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    if (typeof gsap !== 'undefined') {
+      gsap.killTweensOf(curtain);
+      gsap.set(curtain, { y: '100%' });
+    }
+    curtain.style.pointerEvents = 'none';
+    const menu = document.getElementById('mobileMenu');
+    if (menu && menu.classList.contains('active') && typeof window.toggleMenu === 'function') window.toggleMenu();
+    resumeLenis();
+  });
+
   // ── Link interception ─────────────────────────────────────────────────────
   function shouldSkip(a) {
     if (!a || !a.href) return true;
